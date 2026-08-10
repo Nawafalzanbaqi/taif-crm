@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}توليد موقع — {{ lead.name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>توليد موقع عينة: {{ lead.name }}</h1>
+        <div class="sub">
+            <span class="badge">الدرجة {{ lead.score }}/100</span>
+            {% if has_pain_report %}
+            <span class="badge temp-hot">معبّأ من تقرير الألم</span>
+            {% else %}
+            <span class="badge">لا يوجد تقرير ألم — تعبئة من البيانات الأساسية فقط</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="head-actions">
+        {% if not has_pain_report %}
+        <a class="btn btn-ghost" href="/leads/{{ lead.id }}/pain">حلّل الألم أولاً لاقتراحات أدق</a>
+        {% endif %}
+        <a class="btn btn-ghost" href="/leads/{{ lead.id }}">رجوع للعميل</a>
+    </div>
+</div>
+
+<form method="post" action="/leads/{{ lead.id }}/generate">
+    <div class="card">
+        <h2>القالب والهوية</h2>
+        <div class="form form-grid">
+            <label>
+                القالب
+                <select name="template_name">
+                    {% for t in templates_list %}
+                    <option value="{{ t }}" {% if t == form.template_name %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                اللون المميز (Accent)
+                <input type="color" name="accent_color" value="{{ form.accent_color }}" class="color-input">
+            </label>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>المحتوى الأساسي</h2>
+        <div class="form form-grid">
+            <label>
+                اسم النشاط <span class="req">*</span>
+                <input type="text" name="name" required value="{{ form.name }}">
+            </label>
+            <label>
+                الحي والمدينة
+                <input type="text" name="district_city" value="{{ form.district_city }}">
+            </label>
+            <label>
+                رقم الواتساب
+                <input type="text" name="phone" dir="ltr" value="{{ form.phone }}">
+            </label>
+            <label class="span-2">
+                العنوان الرئيسي (يسبق اسم النشاط في الواجهة)
+                <input type="text" name="headline" value="{{ form.headline }}">
+            </label>
+            <label class="span-2">
+                السطر التعريفي تحت العنوان
+                <input type="text" name="subline" value="{{ form.subline }}">
+            </label>
+            <label class="span-2">
+                نبذة «من نحن»
+                <textarea name="about" rows="4">{{ form.about }}</textarea>
+            </label>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>الخدمات</h2>
+        <p class="hint">سطر لكل خدمة بصيغة: <code>العنوان | الوصف</code></p>
+        <div class="form">
+            <label>
+                <textarea name="services" rows="6" dir="rtl">{{ form.services }}</textarea>
+            </label>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>شهادات العملاء</h2>
+        <p class="hint">
+            سطر لكل شهادة بصيغة: <code>النص | اسم صاحبها (اختياري)</code>.
+            المقترحات أدناه اقتباسات حرفية من مراجعات العميل الحقيقية —
+            <strong>لا تضف شهادة لم تُكتب فعلاً.</strong>
+        </p>
+        <div class="form">
+            <label>
+                <textarea name="testimonials" rows="5" dir="rtl">{{ form.testimonials }}</textarea>
+            </label>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>الصور</h2>
+        <p class="hint">
+            رابط واحد في كل سطر. الصورة الأولى تصبح خلفية الافتتاحية،
+            والثانية في قسم «من نحن»، والبقية في معرض الأعمال.
+        </p>
+        <div class="form">
+            <label>
+                <textarea name="images" rows="5" dir="ltr" placeholder="https://...">{{ form.images }}</textarea>
+            </label>
+        </div>
+    </div>
+
+    <div class="card generate-actions">
+        <button class="btn btn-ghost" type="submit" name="action" value="preview">👁 معاينة</button>
+        <button class="btn btn-primary" type="submit" name="action" value="save">💾 اعتماد وحفظ (كمسودة)</button>
+        <span class="hint">الحفظ ينشئ <code>generated_sites/{{ lead.id }}/index.html</code> بحالة «مسودة» — النشر يتطلب مراجعة بشرية في صفحة المواقع.</span>
+    </div>
+</form>
+
+{% if preview_html %}
+<div class="card" id="preview">
+    <h2>المعاينة</h2>
+    <iframe class="preview-frame" srcdoc="{{ preview_html }}" sandbox="allow-scripts" title="معاينة الموقع"></iframe>
+</div>
+<script>document.getElementById("preview").scrollIntoView();</script>
+{% endif %}
+{% endblock %}

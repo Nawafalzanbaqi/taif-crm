@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}المواقع المولّدة — طيف CRM{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>المواقع المولّدة <span class="count-pill">{{ sites | length }}</span></h1>
+        <p class="muted">بوابة المراجعة البشرية: لا يُعتمد أي موقع إلا بعد تحقق يدوي من صحة محتواه.</p>
+    </div>
+</div>
+
+{% if msg %}
+<div class="alert">{{ msg }}</div>
+{% endif %}
+
+{% if deploy_log %}
+<div class="card">
+    <h2>سجل محاولة النشر</h2>
+    <pre class="deploy-log" dir="ltr">{{ deploy_log }}</pre>
+</div>
+{% endif %}
+
+{% if not netlify_installed %}
+<div class="card netlify-help">
+    <h2>النشر اليدوي (Netlify CLI غير مثبت)</h2>
+    <ol class="manual-steps">
+        <li>نزّل ملف الموقع بزر «⬇ تنزيل zip» بجانب الموقع المعتمد.</li>
+        <li>افتح <a href="https://app.netlify.com/drop" target="_blank" rel="noopener" dir="ltr">netlify.com/drop</a> واسحب الملف إلى الصفحة.</li>
+        <li>انسخ الرابط الناتج وألصقه في خانة «تسجيل رابط النشر» بجانب الموقع.</li>
+    </ol>
+    <p class="hint">
+        لتفعيل النشر بنقرة واحدة: <code dir="ltr">npm install -g netlify-cli</code>
+        ثم <code dir="ltr">netlify login</code>.
+    </p>
+</div>
+{% endif %}
+
+{% if sites %}
+{% for site in sites %}
+<div class="card site-row">
+    <div class="site-row-head">
+        <div>
+            <h2 style="margin-bottom: 4px;">
+                <a class="lead-link" href="/leads/{{ site.lead_id }}">{{ site.lead.name }}</a>
+            </h2>
+            <div class="sub">
+                <span class="badge site-{{ site.status.value }}">{{ site_status_labels[site.status.value] }}</span>
+                <span class="badge">قالب: {{ site.template_name }}</span>
+                <span class="when">{{ site.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
+            </div>
+        </div>
+        <div class="head-actions">
+            <a class="btn btn-ghost" href="/sites/{{ site.id }}/view" target="_blank">👁 فتح المعاينة</a>
+            <a class="btn btn-ghost" href="/sites/{{ site.id }}/download">⬇ تنزيل zip</a>
+            <a class="btn btn-ghost" href="/leads/{{ site.lead_id }}/generate">♻ إعادة التوليد</a>
+        </div>
+    </div>
+
+    {% if site.live_url %}
+    <p>🔗 الرابط المنشور: <a href="{{ site.live_url }}" target="_blank" dir="ltr">{{ site.live_url }}</a></p>
+    {% endif %}
+
+    {% if site.status.value == "draft" %}
+    <form class="approve-box" method="post" action="/sites/{{ site.id }}/approve">
+        <label class="approve-check">
+            <input type="checkbox" name="confirm_reviewed" value="1" required>
+            تحققت أن كل المعلومات صحيحة ولا يوجد محتوى مخترع
+        </label>
+        <button class="btn btn-primary" type="submit">✔ اعتمدت المحتوى — راجعته بنفسي</button>
+    </form>
+    {% elif site.status.value == "approved" %}
+    <div class="publish-box">
+        {% if netlify_installed %}
+        <form method="post" action="/sites/{{ site.id }}/publish">
+            <button class="btn btn-primary" type="submit">🚀 نشر على Netlify</button>
+        </form>
+        {% endif %}
+        <form class="inline-form" method="post" action="/sites/{{ site.id }}/mark-published" style="margin: 0;">
+            <input type="url" name="live_url" dir="ltr" required
+                   placeholder="https://...netlify.app — تسجيل رابط النشر اليدوي">
+            <button class="btn" type="submit">تسجيل الرابط</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endfor %}
+{% else %}
+<div class="card empty">
+    لا توجد مواقع مولّدة بعد. ابدأ من صفحة عميل بدرجة عالية ← زر «⚡ توليد موقع».
+</div>
+{% endif %}
+{% endblock %}

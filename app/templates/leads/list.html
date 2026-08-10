@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}العملاء المحتملون — طيف CRM{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>العملاء المحتملون <span class="count-pill">{{ leads | length }}</span></h1>
+    <div class="head-actions">
+        <a class="btn btn-primary" href="/leads/new">+ إضافة عميل</a>
+        <a class="btn btn-ghost" href="/leads/import">استيراد CSV</a>
+    </div>
+</div>
+
+<form class="filters" method="get" action="/leads">
+    <input type="text" name="q" value="{{ q }}" placeholder="بحث بالاسم…">
+    <select name="stage">
+        <option value="">كل المراحل</option>
+        {% for key, label in stage_labels.items() %}
+        <option value="{{ key }}" {% if stage == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <select name="sector">
+        <option value="">كل القطاعات</option>
+        {% for s in sectors %}
+        <option value="{{ s }}" {% if sector == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+    </select>
+    <select name="district">
+        <option value="">كل الأحياء</option>
+        {% for d in districts %}
+        <option value="{{ d }}" {% if district == d %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+    </select>
+    <button class="btn btn-primary" type="submit">تصفية</button>
+    {% if q or stage or sector or district %}
+    <a class="btn btn-ghost" href="/leads">إلغاء</a>
+    {% endif %}
+</form>
+
+{% if leads %}
+<div class="card table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>الاسم</th>
+                <th>القطاع</th>
+                <th>الحي</th>
+                <th>التقييم</th>
+                <th>المراجعات</th>
+                <th>الموقع الحالي</th>
+                <th>الدرجة</th>
+                <th>المرحلة</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for lead in leads %}
+            {% set temp = temperature(lead.score) %}
+            <tr>
+                <td><a class="lead-link" href="/leads/{{ lead.id }}">{{ lead.name }}</a></td>
+                <td>{{ lead.sector or "—" }}</td>
+                <td>{{ lead.district or "—" }}</td>
+                <td>{{ "%.1f" | format(lead.rating) if lead.rating is not none else "—" }} ⭐</td>
+                <td>{{ lead.reviews_count if lead.reviews_count is not none else "—" }}</td>
+                <td>{{ website_labels[lead.has_website.value] }}</td>
+                <td>
+                    <span class="score">{{ lead.score }}</span>
+                    <span class="badge temp-{{ temp.css }}">{{ temp.label }}</span>
+                </td>
+                <td><span class="badge stage-{{ lead.stage.value }}">{{ stage_labels[lead.stage.value] }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card empty">
+    لا يوجد عملاء مطابقون.
+    <a href="/leads/new">أضف أول عميل</a> أو <a href="/leads/import">استورد ملف CSV</a>.
+</div>
+{% endif %}
+{% endblock %}

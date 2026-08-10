@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ name }} — {{ district_city }}</title>
+<meta name="description" content="{{ headline }} — {{ subline }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --accent: {{ accent_color }};
+    --ink: #0d0d0f;
+    --ink-2: #15151a;
+    --ink-3: #1d1d24;
+    --paper: #f5f1e8;
+    --muted: #9b958a;
+    --glass: rgba(255, 255, 255, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.12);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: "Tajawal", Tahoma, sans-serif;
+    background: var(--ink);
+    color: var(--paper);
+    overflow-x: hidden;
+    line-height: 1.8;
+}
+
+::selection { background: var(--accent); color: var(--ink); }
+
+h1, h2, h3 { font-weight: 900; line-height: 1.4; }
+
+img { max-width: 100%; display: block; }
+
+a { color: inherit; text-decoration: none; }
+
+.container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+/* ---------- شريط التنقل الزجاجي ---------- */
+
+.nav {
+    position: fixed;
+    top: 0; right: 0; left: 0;
+    z-index: 100;
+    padding: 18px 0;
+    transition: background .4s, padding .4s, box-shadow .4s;
+}
+
+.nav.scrolled {
+    padding: 10px 0;
+    background: rgba(13, 13, 15, 0.72);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+.nav-inner { display: flex; align-items: center; justify-content: space-between; }
+
+.nav-brand {
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+}
+.nav-brand b { color: var(--accent); }
+
+.nav-links { display: flex; gap: 28px; font-size: 0.95rem; }
+.nav-links a { color: var(--muted); transition: color .25s; }
+.nav-links a:hover { color: var(--paper); }
+
+.nav-cta {
+    background: var(--accent);
+    color: var(--ink);
+    font-weight: 700;
+    padding: 9px 22px;
+    border-radius: 99px;
+    transition: transform .25s, box-shadow .25s;
+    box-shadow: 0 0 0 0 transparent;
+}
+.nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px color-mix(in srgb, var(--accent) 45%, transparent); }
+
+@media (max-width: 760px) { .nav-links { display: none; } }
+
+/* ---------- القسم الافتتاحي (بارالاكس) ---------- */
+
+.hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+.hero-bg {
+    position: absolute;
+    inset: -12% 0;
+    background-size: cover;
+    background-position: center;
+    will-change: transform;
+    z-index: 0;
+}
+
+.hero-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 75% 25%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 55%),
+        linear-gradient(180deg, rgba(13,13,15,.55) 0%, rgba(13,13,15,.78) 60%, var(--ink) 100%);
+}
+
+.hero-content { position: relative; z-index: 2; padding: 140px 0 100px; max-width: 680px; }
+
+.hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 99px;
+    padding: 7px 18px;
+    font-size: 0.88rem;
+    color: var(--accent);
+    margin-bottom: 26px;
+}
+.hero-kicker .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 2.2s infinite;
+}
+@keyframes pulse { 50% { opacity: .35; } }
+
+.hero h1 {
+    font-size: clamp(2.1rem, 5.2vw, 3.6rem);
+    margin-bottom: 18px;
+}
+.hero h1 .accent {
+    color: var(--accent);
+    font-family: "Amiri", serif;
+}
+
+.hero-sub {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: #cfc9bd;
+    font-weight: 300;
+    margin-bottom: 38px;
+    max-width: 540px;
+}
+
+.hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+.btn-gold {
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #fff 12%));
+    color: var(--ink);
+    font-weight: 900;
+    font-size: 1.02rem;
+    padding: 15px 36px;
+    border-radius: 14px;
+    transition: transform .3s, box-shadow .3s;
+}
+.btn-gold:hover { transform: translateY(-3px); box-shadow: 0 18px 45px color-mix(in srgb, var(--accent) 40%, transparent); }
+
+.btn-glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--paper);
+    font-weight: 500;
+    padding: 15px 32px;
+    border-radius: 14px;
+    transition: border-color .3s, background .3s;
+}
+.btn-glass:hover { border-color: var(--accent); background: rgba(255,255,255,.1); }
+
+.hero-scroll {
+    position: absolute;
+    bottom: 30px; right: 50%;
+    transform: translateX(50%);
+    z-index: 2;
+    color: var(--muted);
+    font-size: 1.6rem;
+    animation: bob 2s infinite;
+}
+@keyframes bob { 50% { transform: translate(50%, 8px); } }
+
+/* ---------- العناوين ---------- */
+
+.section { padding: 96px 0; position: relative; }
+
+.section-head { text-align: center; max-width: 620px; margin: 0 auto 56px; }
+.section-head .eyebrow {
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+}
+.section-head h2 { font-size: clamp(1.6rem, 3.4vw, 2.4rem); }
+.section-head h2::after {
+    content: "";
+    display: block;
+    width: 64px; height: 3px;
+    margin: 18px auto 0;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+/* ---------- نبذة ---------- */
+
+.about { background: var(--ink-2); }
+.about-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+@media (max-width: 860px) { .about-inner { grid-template-columns: 1fr; } }
+
+.about-text p { color: #c9c3b8; font-size: 1.06rem; }
+
+.about-stats { display: flex; gap: 14px; margin-top: 34px; flex-wrap: wrap; }
+.stat-chip {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 16px 24px;
+    text-align: center;
+}
+.stat-chip b { display: block; font-size: 1.5rem; color: var(--accent); }
+.stat-chip span { font-size: 0.85rem; color: var(--muted); }
+
+.about-visual {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--glass-border);
+}
+.about-visual img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); will-change: transform; }
+.about-visual .frame {
+    position: absolute;
+    inset: 16px;
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    border-radius: 16px;
+    pointer-events: none;
+}
+.about-visual.placeholder {
+    background:
+        radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent) 25%, transparent), transparent 60%),
+        var(--ink-3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Amiri", serif;
+    font-size: 4rem;
+    color: var(--accent);
+}
+
+/* ---------- الخدمات (بطاقات tilt زجاجية) ---------- */
+
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 22px;
+    perspective: 1200px;
+}
+
+.service-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 20px;
+    padding: 34px 28px;
+    transition: border-color .35s, box-shadow .35s;
+    transform-style: preserve-3d;
+    will-change: transform;
+    position: relative;
+    overflow: hidden;
+}
+.service-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 13%, transparent), transparent 45%);
+    opacity: 0;
+    transition: opacity .35s;
+    pointer-events: none;
+}
+.service-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+.service-card:hover::before { opacity: 1; }
+
+.service-num {
+    font-family: "Amiri", serif;
+    font-size: 2.4rem;
+    color: color-mix(in srgb, var(--accent) 65%, transparent);
+    line-height: 1;
+    margin-bottom: 16px;
+    transform: translateZ(30px);
+}
+.service-card h3 { font-size: 1.18rem; margin-bottom: 10px; transform: translateZ(24px); }
+.service-card p { color: var(--muted); font-size: 0.95rem; transform: translateZ(16px); }
+
+/* ---------- المعرض (بارالاكس داخلي) ---------- */
+
+.gallery { background: var(--ink-2); }
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+}
+
+.gallery-item {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+}
+.gallery-item:nth-child(4n+1) { aspect-ratio: 3 / 4; grid-row: span 1; }
+
+.gallery-item img {
+    width: 100%; height: 115%;
+    object-fit: cover;
+    will-change: transform;
+    transition: filter .4s;
+}
+.gallery-item:hover img { filter: brightness(1.12); }
+
+.gallery-item .veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(13,13,15,.75));
+    opacity: 0;
+    transition: opacity .4s;
+    display: flex;
+    align-items: flex-end;
+    padding: 18px;
+    font-size: 0.9rem;
+    color: var(--paper);
+}
+.gallery-item:hover .veil { opacity: 1; }
+
+/* ---------- الشهادات ---------- */
+
+.testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 22px;
+}
+
+.testimonial {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 20px;
+    padding: 30px 26px;
+    position: relative;
+}
+.testimonial::before {
+    content: "❝";
+    position: absolute;
+    top: 14px; left: 20px;
+    font-size: 2.6rem;
+    color: color-mix(in srgb, var(--accent) 45%, transparent);
+    font-family: "Amiri", serif;
+    line-height: 1;
+}
+.testimonial p { color: #d8d2c6; font-size: 1rem; margin-bottom: 16px; }
+.testimonial .stars { color: var(--accent); letter-spacing: 3px; margin-bottom: 8px; font-size: 0.9rem; }
+.testimonial .author { color: var(--muted); font-size: 0.88rem; font-weight: 700; }
+
+/* ---------- التواصل ---------- */
+
+.contact { text-align: center; }
+
+.contact-card {
+    max-width: 640px;
+    margin: 0 auto;
+    background:
+        radial-gradient(ellipse at top, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%),
+        var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 28px;
+    padding: 56px 36px;
+}
+.contact-card h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin-bottom: 12px; }
+.contact-card > p { color: var(--muted); margin-bottom: 30px; }
+
+.whatsapp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, #1fb355, #25d366);
+    color: #fff;
+    font-weight: 900;
+    font-size: 1.1rem;
+    padding: 16px 42px;
+    border-radius: 16px;
+    transition: transform .3s, box-shadow .3s;
+}
+.whatsapp-btn:hover { transform: translateY(-3px); box-shadow: 0 18px 45px rgba(37, 211, 102, .35); }
+
+.contact-phone {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 1.05rem;
+    direction: ltr;
+}
+
+.contact-location { margin-top: 8px; color: var(--muted); font-size: 0.92rem; }
+
+/* ---------- التذييل ---------- */
+
+footer {
+    border-top: 1px solid var(--glass-border);
+    padding: 28px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+footer b { color: var(--accent); }
+
+/* ---------- حركات الظهور ---------- */
+
+.reveal {
+    opacity: 0;
+    transform: translateY(34px);
+    transition: opacity .9s cubic-bezier(.2,.7,.3,1), transform .9s cubic-bezier(.2,.7,.3,1);
+}
+.reveal.visible { opacity: 1; transform: none; }
+.reveal[data-delay="1"] { transition-delay: .12s; }
+.reveal[data-delay="2"] { transition-delay: .24s; }
+.reveal[data-delay="3"] { transition-delay: .36s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .hero-scroll { animation: none; }
+}
+</style>
+</head>
+<body>
+
+{# تجهيز رقم واتساب بصيغة دولية #}
+{% set wa = (phone or "") | replace(" ", "") | replace("-", "") | replace("+", "") %}
+{% if wa.startswith("05") %}{% set wa = "966" ~ wa[1:] %}{% endif %}
+
+<nav class="nav" id="nav">
+    <div class="container nav-inner">
+        <div class="nav-brand"><b>✦</b> {{ name }}</div>
+        <div class="nav-links">
+            <a href="#about">من نحن</a>
+            <a href="#services">خدماتنا</a>
+            {% if images %}<a href="#gallery">أعمالنا</a>{% endif %}
+            {% if testimonials %}<a href="#testimonials">آراء العملاء</a>{% endif %}
+        </div>
+        {% if phone %}<a class="nav-cta" href="https://wa.me/{{ wa }}" target="_blank" rel="noopener">تواصل واتساب</a>{% endif %}
+    </div>
+</nav>
+
+<header class="hero">
+    <div class="hero-bg" id="heroBg"
+         {% if images %}style="background-image: url('{{ images[0] }}');"
+         {% else %}style="background: radial-gradient(circle at 70% 20%, {{ accent_color }}33, transparent 55%), linear-gradient(160deg, #16161c, #0d0d0f);"{% endif %}></div>
+    <div class="container hero-content">
+        <span class="hero-kicker reveal"><span class="dot"></span> {{ district_city }}</span>
+        <h1 class="reveal" data-delay="1">{{ headline }} <span class="accent">{{ name }}</span></h1>
+        <p class="hero-sub reveal" data-delay="2">{{ subline }}</p>
+        <div class="hero-actions reveal" data-delay="3">
+            {% if phone %}<a class="btn-gold" href="https://wa.me/{{ wa }}" target="_blank" rel="noopener">اطلب عرض سعر الآن</a>{% endif %}
+            <a class="btn-glass" href="#services">استكشف خدماتنا</a>
+        </div>
+    </div>
+    <a class="hero-scroll" href="#about" aria-label="انزل للأسفل">⌄</a>
+</header>
+
+<section class="section about" id="about">
+    <div class="container about-inner">
+        <div class="about-text reveal">
+            <div class="section-head" style="text-align: right; margin: 0 0 22px;">
+                <div class="eyebrow">من نحن</div>
+                <h2 style="margin: 0;">قصة تُروى بالتفاصيل</h2>
+            </div>
+            <p>{{ about }}</p>
+            <div class="about-stats">
+                <div class="stat-chip"><b>✦</b><span>{{ district_city }}</span></div>
+                <div class="stat-chip"><b>{{ services | length }}</b><span>خدمات متخصصة</span></div>
+                {% if testimonials %}<div class="stat-chip"><b>{{ testimonials | length }}+</b><span>شهادات موثّقة</span></div>{% endif %}
+            </div>
+        </div>
+        {% if images | length > 1 %}
+        <div class="about-visual reveal" data-delay="1">
+            <img src="{{ images[1] }}" alt="من أعمال {{ name }}" loading="lazy" data-parallax="0.08">
+            <div class="frame"></div>
+        </div>
+        {% else %}
+        <div class="about-visual placeholder reveal" data-delay="1">✦<div class="frame"></div></div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="section" id="services">
+    <div class="container">
+        <div class="section-head reveal">
+            <div class="eyebrow">خدماتنا</div>
+            <h2>ما نتقنه من أجلك</h2>
+        </div>
+        <div class="services-grid">
+            {% for service in services %}
+            <div class="service-card tilt reveal" data-delay="{{ loop.index0 % 3 }}">
+                <div class="service-num">{{ "%02d" | format(loop.index) }}</div>
+                <h3>{{ service.title }}</h3>
+                <p>{{ service.description }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if images | length > 2 %}
+<section class="section gallery" id="gallery">
+    <div class="container">
+        <div class="section-head reveal">
+            <div class="eyebrow">معرض الأعمال</div>
+            <h2>أعمال تتحدث عن نفسها</h2>
+        </div>
+        <div class="gallery-grid">
+            {% for image in images[2:] %}
+            <figure class="gallery-item reveal" data-delay="{{ loop.index0 % 3 }}">
+                <img src="{{ image }}" alt="من أعمال {{ name }} — {{ loop.index }}" loading="lazy" data-parallax="0.12">
+                <figcaption class="veil">{{ name }} — {{ district_city }}</figcaption>
+            </figure>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if testimonials %}
+<section class="section" id="testimonials">
+    <div class="container">
+        <div class="section-head reveal">
+            <div class="eyebrow">آراء العملاء</div>
+            <h2>ماذا قالوا عنا؟</h2>
+        </div>
+        <div class="testimonials-grid">
+            {% for testimonial in testimonials %}
+            <div class="testimonial tilt reveal" data-delay="{{ loop.index0 % 3 }}">
+                <div class="stars">★★★★★</div>
+                <p>{{ testimonial.text }}</p>
+                <div class="author">— {{ testimonial.author or "عميل عبر خرائط جوجل" }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="section contact" id="contact">
+    <div class="container">
+        <div class="contact-card reveal">
+            <h2>جاهزون لتنفيذ مشروعك القادم</h2>
+            <p>راسلنا الآن واحصل على استشارة وعرض سعر دون أي التزام.</p>
+            {% if phone %}
+            <a class="whatsapp-btn" href="https://wa.me/{{ wa }}" target="_blank" rel="noopener">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.7-1.3 1.3-1.8 1.3-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.9 2.2c.1.2.1.4 0 .6l-.4.6-.5.5c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.3 1.1 2.3 1.5 2.7 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .6-.1 1z"/></svg>
+                تواصل عبر واتساب
+            </a>
+            <div class="contact-phone">{{ phone }}</div>
+            {% endif %}
+            <div class="contact-location">📍 {{ district_city }}</div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="container">© <b>{{ name }}</b> — {{ district_city }} · جميع الحقوق محفوظة</div>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* الشريط الزجاجي عند التمرير */
+    var nav = document.getElementById("nav");
+    function onNav() { nav.classList.toggle("scrolled", window.scrollY > 40); }
+    window.addEventListener("scroll", onNav, { passive: true });
+    onNav();
+
+    /* ظهور العناصر تدريجياً */
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(function (el) { observer.observe(el); });
+
+    if (reduceMotion) return;
+
+    /* بارالاكس: خلفية الافتتاحية + صور المعرض */
+    var heroBg = document.getElementById("heroBg");
+    var parallaxImgs = document.querySelectorAll("[data-parallax]");
+    var ticking = false;
+    function parallax() {
+        var y = window.scrollY;
+        if (heroBg && y < window.innerHeight * 1.2) {
+            heroBg.style.transform = "translateY(" + y * 0.35 + "px) scale(1.05)";
+        }
+        parallaxImgs.forEach(function (img) {
+            var rect = img.getBoundingClientRect();
+            if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+            var speed = parseFloat(img.dataset.parallax) || 0.1;
+            var offset = (rect.top + rect.height / 2 - window.innerHeight / 2) * speed;
+            img.style.transform = "translateY(" + (-offset) + "px) scale(1.12)";
+        });
+        ticking = false;
+    }
+    window.addEventListener("scroll", function () {
+        if (!ticking) { requestAnimationFrame(parallax); ticking = true; }
+    }, { passive: true });
+    parallax();
+
+    /* تأثير tilt ثلاثي الأبعاد على البطاقات */
+    document.querySelectorAll(".tilt").forEach(function (card) {
+        card.addEventListener("mousemove", function (e) {
+            var rect = card.getBoundingClientRect();
+            var px = (e.clientX - rect.left) / rect.width;
+            var py = (e.clientY - rect.top) / rect.height;
+            card.style.setProperty("--mx", (px * 100) + "%");
+            card.style.setProperty("--my", (py * 100) + "%");
+            card.style.transform =
+                "rotateY(" + ((px - 0.5) * 10) + "deg) rotateX(" + ((0.5 - py) * 10) + "deg) translateZ(6px)";
+        });
+        card.addEventListener("mouseleave", function () {
+            card.style.transform = "";
+        });
+    });
+})();
+</script>
+</body>
+</html>

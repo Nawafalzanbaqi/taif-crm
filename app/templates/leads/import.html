@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}استيراد CSV — طيف CRM{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>استيراد عملاء من CSV</h1>
+    <a class="btn btn-ghost" href="/leads">رجوع للقائمة</a>
+</div>
+
+{% if result %}
+<div class="alert">
+    تمت إضافة <strong>{{ result.added }}</strong> عميلًا.
+    {% if result.errors %} تم تخطي {{ result.errors | length }} سطرًا.{% endif %}
+</div>
+{% if result.errors %}
+<div class="card">
+    <h2>تفاصيل الأسطر المتخطاة</h2>
+    <ul>
+        {% for e in result.errors %}<li>{{ e }}</li>{% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% endif %}
+
+<form class="card form" method="post" action="/leads/import" enctype="multipart/form-data">
+    <label>
+        ملف CSV (ترميز UTF-8)
+        <input type="file" name="file" accept=".csv,text/csv" required>
+    </label>
+    <p class="hint">
+        الأعمدة المتوقعة في السطر الأول:
+        <code dir="ltr">{{ columns | join(", ") }}</code>
+        <br>
+        قيم <code dir="ltr">has_website</code>: <code dir="ltr">none / basic / real</code> —
+        و<code dir="ltr">photos_quality</code> من 0 إلى 3.
+        تُحسب درجة كل عميل تلقائيًا عند الاستيراد.
+    </p>
+    <button class="btn btn-primary" type="submit">استيراد</button>
+</form>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}طيف CRM — الرئيسية{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>طيف CRM يعمل ✅</h1>
+    <p>نظام إدارة عملاء خدمة تصميم المواقع</p>
+    <div class="stats">
+        <div class="stat">
+            <span class="stat-value">{{ leads_count }}</span>
+            <span class="stat-label">عميل محتمل</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value">{{ "مفعّل" if telegram_enabled else "غير مفعّل" }}</span>
+            <span class="stat-label">إشعارات تيليجرام</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value">{{ "مفعّل" if google_places_enabled else "غير مفعّل" }}</span>
+            <span class="stat-label">Google Places</span>
+        </div>
+    </div>
+</section>
+{% endblock %}

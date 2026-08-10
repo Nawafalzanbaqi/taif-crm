@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} — طيف CRM{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>{{ title }}</h1>
+    <a class="btn btn-ghost" href="{{ '/leads/' ~ lead.id if lead else '/leads' }}">رجوع</a>
+</div>
+
+<form class="card form" method="post" action="{{ action }}">
+    <div class="form-grid">
+        <label>
+            اسم النشاط <span class="req">*</span>
+            <input type="text" name="name" required value="{{ lead.name if lead else '' }}">
+        </label>
+        <label>
+            القطاع
+            <input type="text" name="sector" placeholder="مقاولات / ديكور / عيادة…" value="{{ lead.sector or '' if lead else '' }}">
+        </label>
+        <label>
+            الحي
+            <input type="text" name="district" value="{{ lead.district or '' if lead else '' }}">
+        </label>
+        <label>
+            المدينة
+            <input type="text" name="city" value="{{ lead.city or '' if lead else '' }}">
+        </label>
+        <label>
+            رقم الواتساب
+            <input type="text" name="phone" dir="ltr" value="{{ lead.phone or '' if lead else '' }}">
+        </label>
+        <label>
+            رابط خرائط جوجل
+            <input type="url" name="maps_url" dir="ltr" value="{{ lead.maps_url or '' if lead else '' }}">
+        </label>
+        <label>
+            تقييم جوجل (0-5)
+            <input type="number" name="rating" step="0.1" min="0" max="5" dir="ltr"
+                   value="{{ lead.rating if lead and lead.rating is not none else '' }}">
+        </label>
+        <label>
+            عدد المراجعات
+            <input type="number" name="reviews_count" min="0" dir="ltr"
+                   value="{{ lead.reviews_count if lead and lead.reviews_count is not none else '' }}">
+        </label>
+        <label>
+            حالة الموقع الحالي
+            <select name="has_website">
+                {% for key, label in website_labels.items() %}
+                <option value="{{ key }}" {% if lead and lead.has_website.value == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            رابط الموقع الحالي (إن وجد)
+            <input type="url" name="website_url" dir="ltr" value="{{ lead.website_url or '' if lead else '' }}">
+        </label>
+        <label>
+            جودة الصور المتاحة
+            <select name="photos_quality">
+                {% for v, label in [(0, "0 — لا صور"), (1, "1 — ضعيفة"), (2, "2 — جيدة"), (3, "3 — ممتازة")] %}
+                <option value="{{ v }}" {% if lead and lead.photos_quality == v %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            اسم صاحب القرار
+            <input type="text" name="decision_maker_name" value="{{ lead.decision_maker_name or '' if lead else '' }}">
+        </label>
+        <label>
+            المصدر
+            <input type="text" name="source" placeholder="خرائط جوجل / إحالة…" value="{{ lead.source or '' if lead else '' }}">
+        </label>
+        <label class="span-2">
+            ملاحظات
+            <textarea name="notes" rows="3">{{ lead.notes or '' if lead else '' }}</textarea>
+        </label>
+    </div>
+    <p class="hint">تُحسب درجة التأهيل تلقائيًا عند الحفظ.</p>
+    <button class="btn btn-primary" type="submit">حفظ</button>
+</form>
+{% endblock %}

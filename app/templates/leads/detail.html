@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lead.name }} — طيف CRM{% endblock %}
+
+{% block content %}
+{% set temp = temperature(lead.score) %}
+
+{% if msg %}
+<div class="alert">{{ msg }}</div>
+{% endif %}
+
+<div class="page-head">
+    <div>
+        <h1>{{ lead.name }}</h1>
+        <div class="sub">
+            <span class="badge stage-{{ lead.stage.value }}">{{ stage_labels[lead.stage.value] }}</span>
+            <span class="badge temp-{{ temp.css }}">{{ temp.label }}</span>
+            <span class="score-big">{{ lead.score }}<small>/100</small></span>
+        </div>
+    </div>
+    <div class="head-actions">
+        {% if lead.score >= generation_threshold %}
+        <form method="post" action="/leads/{{ lead.id }}/generate-site">
+            <button class="btn btn-primary" type="submit">⚡ توليد موقع</button>
+        </form>
+        {% else %}
+        <form method="post" action="/leads/{{ lead.id }}/generate-site"
+              onsubmit="return confirm('درجة هذا العميل {{ lead.score }} وهي أقل من {{ generation_threshold }}. هل تريد تجاوز القاعدة وتوليد موقع له رغم ذلك؟');">
+            <input type="hidden" name="override" value="1">
+            <button class="btn btn-ghost" type="submit" title="الدرجة أقل من {{ generation_threshold }} — يتطلب تأكيدًا">توليد موقع (تجاوز يدوي)</button>
+        </form>
+        {% endif %}
+        <a class="btn btn-ghost" href="/leads/{{ lead.id }}/edit">تعديل</a>
+        <a class="btn btn-ghost" href="/leads">رجوع</a>
+    </div>
+</div>
+
+<div class="card">
+    <h2>تغيير المرحلة</h2>
+    <div class="stage-buttons">
+        {% for s in stages %}
+        <form method="post" action="/leads/{{ lead.id }}/stage">
+            <input type="hidden" name="stage" value="{{ s.value }}">
+            <button type="submit" class="btn btn-stage {% if s == lead.stage %}active{% endif %}"
+                    {% if s == lead.stage %}disabled{% endif %}>{{ stage_labels[s.value] }}</button>
+        </form>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <h2>البيانات</h2>
+    <dl class="info-grid">
+        <div><dt>القطاع</dt><dd>{{ lead.sector or "—" }}</dd></div>
+        <div><dt>الحي</dt><dd>{{ lead.district or "—" }}</dd></div>
+        <div><dt>المدينة</dt><dd>{{ lead.city or "—" }}</dd></div>
+        <div><dt>الواتساب</dt><dd dir="ltr">{{ lead.phone or "—" }}</dd></div>
+        <div><dt>تقييم جوجل</dt><dd>{{ "%.1f ⭐" | format(lead.rating) if lead.rating is not none else "—" }}</dd></div>
+        <div><dt>عدد المراجعات</dt><dd>{{ lead.reviews_count if lead.reviews_count is not none else "—" }}</dd></div>
+        <div><dt>الموقع الحالي</dt><dd>{{ website_labels[lead.has_website.value] }}</dd></div>
+        <div><dt>رابط الموقع</dt><dd>{% if lead.website_url %}<a href="{{ lead.website_url }}" target="_blank" dir="ltr">{{ lead.website_url }}</a>{% else %}—{% endif %}</dd></div>
+        <div><dt>خرائط جوجل</dt><dd>{% if lead.maps_url %}<a href="{{ lead.maps_url }}" target="_blank">فتح الخريطة</a>{% else %}—{% endif %}</dd></div>
+        <div><dt>جودة الصور</dt><dd>{{ lead.photos_quality }}/3</dd></div>
+        <div><dt>صاحب القرار</dt><dd>{{ lead.decision_maker_name or "—" }}</dd></div>
+        <div><dt>المصدر</dt><dd>{{ lead.source or "—" }}</dd></div>
+    </dl>
+    {% if lead.notes %}<p class="notes">{{ lead.notes }}</p>{% endif %}
+</div>
+
+<div class="card">
+    <h2>التفاعلات <span class="count-pill">{{ interactions | length }}</span></h2>
+    <form class="inline-form" method="post" action="/leads/{{ lead.id }}/interactions">
+        <select name="type">
+            {% for key, label in interaction_type_labels.items() %}
+            <option value="{{ key }}">{{ label }}</option>
+            {% endfor %}
+        </select>
+        <select name="direction">
+            <option value="out">صادر</option>
+            <option value="in">وارد</option>
+        </select>
+        <input type="text" name="content" required placeholder="ماذا حدث؟">
+        <button class="btn btn-primary" type="submit">تسجيل</button>
+    </form>
+    {% if interactions %}
+    <ul class="timeline">
+        {% for i in interactions %}
+        <li>
+            <span class="badge">{{ interaction_type_labels[i.type.value] }}</span>
+            <span class="badge dir-{{ i.direction.value }}">{{ direction_labels[i.direction.value] }}</span>
+            <span class="when">{{ i.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
+            <p>{{ i.content }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">لا توجد تفاعلات بعد.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>المتابعات <span class="count-pill">{{ follow_ups | length }}</span></h2>
+    {% if follow_ups %}
+    <ul class="timeline">
+        {% for f in follow_ups %}
+        <li>
+            <span class="badge {{ 'temp-cold' if f.done else 'temp-warm' }}">{{ "منجزة" if f.done else "معلّقة" }}</span>
+            <span class="when">{{ f.due_at.strftime("%Y-%m-%d %H:%M") }}</span>
+            <p>{{ f.reason }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">لا توجد متابعات مجدولة.</p>
+    {% endif %}
+</div>
+
+<div class="card" id="pain">
+    <h2>
+        تحليل الألم
+        {% if pain_report %}
+        <a class="btn btn-ghost btn-sm" href="/leads/{{ lead.id }}/pain">عرض التقرير الكامل ←</a>
+        {% endif %}
+    </h2>
+    <form class="form" method="post" action="/leads/{{ lead.id }}/pain/analyze">
+        <label>
+            الصق نص المراجعات هنا
+            <textarea name="reviews_text" rows="6"
+                      placeholder="انسخ نص المراجعات من خرائط جوجل والصقه هنا…">{{ lead.reviews_text or '' }}</textarea>
+        </label>
+        <label>
+            منافسون في حيّه لديهم مواقع (2-3 أسماء مفصولة بفواصل)
+            <input type="text" name="competitors"
+                   placeholder="مثال: مؤسسة الإبداع للديكور، شركة لمسات"
+                   value="{{ lead.competitors or '' }}">
+        </label>
+        <p class="hint">التحليل محلي بالكامل (قواعد ومعالجة نصية) — بلا أي API خارجي.</p>
+        <button class="btn btn-primary" type="submit">
+            {{ "إعادة التحليل بالمدخلات الجديدة" if pain_report else "تحليل الألم" }}
+        </button>
+    </form>
+    {% if pain_report %}
+    <div class="angle-preview">
+        <h3>زاوية البيع الحالية</h3>
+        <p>{{ pain_report.sales_angle }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>المواقع المولّدة <span class="count-pill">{{ generated_sites | length }}</span></h2>
+    {% if generated_sites %}
+    <ul class="timeline">
+        {% for s in generated_sites %}
+        <li>
+            <span class="badge">{{ site_status_labels[s.status.value] }}</span>
+            <span class="when">{{ s.created_at.strftime("%Y-%m-%d") }}</span>
+            <p>
+                قالب: {{ s.template_name }}
+                {% if s.live_url %} — <a href="{{ s.live_url }}" target="_blank" dir="ltr">{{ s.live_url }}</a>{% endif %}
+            </p>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">لا توجد مواقع مولّدة لهذا العميل.</p>
+    {% endif %}
+</div>
+{% endblock %}

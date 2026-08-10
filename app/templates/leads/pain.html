@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}تقرير الألم — {{ lead.name }}{% endblock %}
+
+{% block content %}
+<div class="page-head no-print">
+    <h1>تقرير الألم</h1>
+    <div class="head-actions">
+        {% if report %}
+        <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة</button>
+        <form method="post" action="/leads/{{ lead.id }}/pain/analyze">
+            <button class="btn btn-ghost" type="submit">↻ إعادة التحليل</button>
+        </form>
+        {% endif %}
+        <a class="btn btn-ghost" href="/leads/{{ lead.id }}">صفحة العميل</a>
+    </div>
+</div>
+
+{% if not report %}
+<div class="card empty">
+    لا يوجد تقرير ألم لهذا العميل بعد.
+    <br><br>
+    من <a href="/leads/{{ lead.id }}">صفحة العميل</a> الصق نص المراجعات وأدخل المنافسين ثم اضغط «تحليل الألم».
+</div>
+{% else %}
+
+<div class="report">
+    <header class="report-head">
+        <div>
+            <h2 class="report-title">{{ lead.name }}</h2>
+            <p class="report-sub">
+                {{ lead.sector or "" }}{% if lead.sector and lead.district %} — {% endif %}{{ lead.district or "" }}{% if lead.city %} ({{ lead.city }}){% endif %}
+            </p>
+        </div>
+        <div class="report-meta">
+            {% if lead.rating is not none %}
+            <span class="meta-chip">⭐ {{ "%.1f" | format(lead.rating) }}</span>
+            {% endif %}
+            {% if lead.reviews_count %}
+            <span class="meta-chip">{{ lead.reviews_count }} مراجعة</span>
+            {% endif %}
+            <span class="meta-chip">{{ website_labels[lead.has_website.value] }}</span>
+            <span class="meta-chip">أُعدّ في {{ report.created_at.strftime("%Y-%m-%d") }}</span>
+        </div>
+    </header>
+
+    <section class="card report-section">
+        <h2>الوضع الرقمي وما يخسره</h2>
+        <p class="lead-text">{{ report.digital_status }}</p>
+    </section>
+
+    <div class="report-cols">
+        <section class="card report-section">
+            <h2>نقاط القوة في المراجعات</h2>
+            {% if report.strengths %}
+            <ul class="strength-list">
+                {% for s in report.strengths %}
+                <li>
+                    <span class="strength-label">{{ s.label }}</span>
+                    <span class="badge temp-hot">
+                        {%- if s.count == 1 %}ذُكرت مرة واحدة
+                        {%- elif s.count == 2 %}ذُكرت مرتين
+                        {%- elif s.count <= 10 %}ذُكرت {{ s.count }} مرات
+                        {%- else %}ذُكرت {{ s.count }} مرة
+                        {%- endif %}
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="muted">لم تُرصد كلمات مدح — تأكد من لصق نص المراجعات في صفحة العميل.</p>
+            {% endif %}
+        </section>
+
+        <section class="card report-section">
+            <h2>الشكاوى المرصودة</h2>
+            {% if report.complaints %}
+            <ul class="complaint-list">
+                {% for c in report.complaints %}
+                <li>
+                    <div>
+                        <span class="strength-label">{{ c.label }}</span>
+                        <span class="badge stage-lost">{{ c.count }}×</span>
+                    </div>
+                    {% for q in c.quotes %}
+                    <blockquote>«{{ q }}»</blockquote>
+                    {% endfor %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="muted">لا شكاوى مرصودة — سمعة شبه نظيفة، وهذه نقطة بيع بحد ذاتها.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="card report-section">
+        <h2>فجوة المنافسين</h2>
+        {% if report.competitor_gap %}
+        <p class="lead-text">{{ report.competitor_gap }}</p>
+        {% else %}
+        <p class="muted">لم تُدخل أسماء منافسين — أضفها من صفحة العميل ليظهر هذا القسم كدليل إلحاح.</p>
+        {% endif %}
+    </section>
+
+    <section class="card report-section">
+        <h2>خلاصة الألم</h2>
+        <p class="lead-text">{{ report.pain_summary }}</p>
+    </section>
+
+    <section class="card report-section angle">
+        <h2>زاوية البيع — تُستخدم حرفياً في رسالة التواصل</h2>
+        <p class="angle-text" id="angle-text">{{ report.sales_angle }}</p>
+        <button class="btn btn-ghost no-print" type="button"
+                onclick="navigator.clipboard.writeText(document.getElementById('angle-text').innerText).then(() => this.innerText = 'نُسخت ✓')">
+            نسخ النص
+        </button>
+    </section>
+</div>
+{% endif %}
+{% endblock %}
