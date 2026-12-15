@@ -1,7 +1,7 @@
 """وحدة إدارة العملاء المحتملين: عرض، إضافة، تعديل، استيراد CSV، وتغيير المراحل."""
 import csv
 import io
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -82,7 +82,7 @@ def _apply_form(
     lead.source = _clean(source)
     lead.notes = _clean(notes)
     lead.score = compute_score(lead)
-    lead.updated_at = datetime.utcnow()
+    lead.updated_at = datetime.now(timezone.utc)
 
 
 # ---------- قائمة العملاء ----------
@@ -321,7 +321,7 @@ def change_stage(
         ))
         lead.stage = new_stage
         lead.score = compute_score(lead)
-        lead.updated_at = datetime.utcnow()
+        lead.updated_at = datetime.now(timezone.utc)
         session.add(lead)
         session.commit()
     return RedirectResponse(f"/leads/{lead.id}", status_code=303)
@@ -344,7 +344,7 @@ def add_interaction(
         direction=InteractionDirection(direction),
         content=content.strip(),
     ))
-    lead.updated_at = datetime.utcnow()
+    lead.updated_at = datetime.now(timezone.utc)
     session.add(lead)
     session.commit()
     return RedirectResponse(f"/leads/{lead.id}", status_code=303)
@@ -384,7 +384,7 @@ def analyze_lead_pain(
 
     report = PainReport(lead_id=lead.id, **analyze_pain(lead))
     session.add(report)
-    lead.updated_at = datetime.utcnow()
+    lead.updated_at = datetime.now(timezone.utc)
     lead.score = compute_score(lead)
     session.add(lead)
     session.commit()

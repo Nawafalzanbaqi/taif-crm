@@ -1,5 +1,5 @@
 """نماذج قاعدة البيانات لنظام طيف CRM."""
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 
 from sqlalchemy import JSON, Column
@@ -68,8 +68,8 @@ class Lead(SQLModel, table=True):
     competitors: str | None = None  # أسماء منافسين في حيّه لديهم مواقع (مفصولة بفواصل)
     score: int = Field(default=0, index=True)  # درجة الأولوية (محسوبة)
     stage: LeadStage = Field(default=LeadStage.new, index=True)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     interactions: list["Interaction"] = Relationship(back_populates="lead")
     follow_ups: list["FollowUp"] = Relationship(back_populates="lead")
@@ -84,7 +84,7 @@ class Interaction(SQLModel, table=True):
     type: InteractionType
     direction: InteractionDirection = Field(default=InteractionDirection.out)
     content: str
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     lead: Lead = Relationship(back_populates="interactions")
 
@@ -110,7 +110,7 @@ class PainReport(SQLModel, table=True):
     competitor_gap: str | None = None  # الفجوة مقارنة بالمنافسين
     pain_summary: str | None = None
     sales_angle: str | None = None  # زاوية البيع المقترحة
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     lead: Lead = Relationship(back_populates="pain_reports")
 
@@ -123,7 +123,7 @@ class GeneratedSite(SQLModel, table=True):
     file_path: str
     live_url: str | None = None
     status: SiteStatus = Field(default=SiteStatus.draft)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     lead: Lead = Relationship(back_populates="generated_sites")
 

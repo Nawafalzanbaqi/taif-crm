@@ -1,5 +1,5 @@
 """وحدة مواقع العينات: نموذج التوليد والمعاينة، بوابة المراجعة البشرية، والنشر."""
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -146,7 +146,7 @@ def generate_action(
             direction=InteractionDirection.out,
             content=f"توليد موقع عينة بقالب «{template_name}» — بانتظار المراجعة البشرية.",
         ))
-        lead.updated_at = datetime.utcnow()
+        lead.updated_at = datetime.now(timezone.utc)
         session.add(lead)
         session.commit()
         msg = quote("حُفظ الموقع كمسودة. لا يُعتمد ولا يُنشر إلا بعد مراجعتك البشرية أدناه.")
@@ -265,7 +265,7 @@ def publish_site(site_id: int, session: Session = Depends(get_session)):
         direction=InteractionDirection.out,
         content=f"نُشر موقع العينة على Netlify: {url}",
     ))
-    lead.updated_at = datetime.utcnow()
+    lead.updated_at = datetime.now(timezone.utc)
     session.add(lead)
     session.commit()
     msg = quote(f"نُشر الموقع بنجاح: {url}")
